@@ -24,6 +24,7 @@
             <li><a href="#projects">Projects</a></li>
             <li><a href="#skills">Skills</a></li>
             <li><a href="#contact">Contact</a></li>
+            <li><a href="#messages">Messages</a></li> 
         </ul>
     </nav>
 
@@ -46,7 +47,6 @@
                 <p>My journey in tech has been driven by curiosity and a constant desire to learn. I specialize in creating responsive, user-friendly applications that make a difference.</p>
             </div>
             <div class="about-image">
-                <!-- Replace 'profile.jpg' with your actual image filename -->
                 <img src="assets/profile.jpg" alt="Glorious Udofot Profile Picture">
             </div>
         </div>
@@ -75,31 +75,19 @@
     <section id="skills">
         <h2>Skills</h2>
         <div class="skills-grid">
-            <div class="skill-item">
-                <h3>HTML5</h3>
-            </div>
-            <div class="skill-item">
-                <h3>CSS3</h3>
-            </div>
-            <div class="skill-item">
-                <h3>JavaScript</h3>
-            </div>
-            <div class="skill-item">
-                <h3>React</h3>
-            </div>
-            <div class="skill-item">
-                <h3>Node.js</h3>
-            </div>
-            <div class="skill-item">
-                <h3>UI/UX</h3>
-            </div>
+            <div class="skill-item"><h3>HTML5</h3></div>
+            <div class="skill-item"><h3>CSS3</h3></div>
+            <div class="skill-item"><h3>JavaScript</h3></div>
+            <div class="skill-item"><h3>React</h3></div>
+            <div class="skill-item"><h3>Node.js</h3></div>
+            <div class="skill-item"><h3>UI/UX</h3></div>
         </div>
     </section>
 
     <!-- Contact Section -->
     <section id="contact">
         <h2>Get In Touch</h2>
-        <form class="contact-form">
+        <form class="contact-form" id="contactForm">
             <div class="form-group">
                 <label for="name">Name</label>
                 <input type="text" id="name" name="name" required>
@@ -116,9 +104,96 @@
         </form>
     </section>
 
+    <!-- MESSAGES DISPLAY SECTION -->
+    <section id="messages">
+        <h2>Messages Received</h2>
+        <div id="messagesContainer" class="messages-container">
+            <p>Loading messages...</p>
+        </div>
+    </section>
+
     <!-- Footer -->
     <footer>
         <p>&copy; 2025 Glorious Udofot. All rights reserved.</p>
     </footer>
+
+    <!-- JS -->
+    <script>
+        const form = document.getElementById("contactForm");
+
+        // -------------------------------
+        // SEND MESSAGE TO BACKEND
+        // -------------------------------
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const message = document.getElementById("message").value;
+
+            try {
+                const response = await fetch("http://localhost:3000/contact", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, email, message })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert("Your message has been sent successfully 🎉");
+                    form.reset();
+                    loadMessages(); // refresh list
+                } else {
+                    alert("Failed to send message: " + data.error);
+                }
+            } catch (error) {
+                alert("Error connecting to the backend. Is the server running?");
+                console.error(error);
+            }
+        });
+
+        // -------------------------------
+        // GET MESSAGES FROM BACKEND
+        // -------------------------------
+        async function loadMessages() {
+            const container = document.getElementById("messagesContainer");
+            container.innerHTML = "Loading messages...";
+
+            try {
+                const response = await fetch("http://localhost:3000/contacts");
+                const messages = await response.json();
+
+                if (messages.length === 0) {
+                    container.innerHTML = "<p>No messages yet.</p>";
+                    return;
+                }
+
+                container.innerHTML = "";
+
+                messages.forEach(msg => {
+                    const time = new Date(msg.receivedAt._seconds * 1000).toLocaleString();
+
+                    const card = document.createElement("div");
+                    card.className = "message-card";
+                    card.innerHTML = `
+                        <h3>${msg.name}</h3>
+                        <p><strong>Email:</strong> ${msg.email}</p>
+                        <p>${msg.message}</p>
+                        <span class="timestamp">${time}</span>
+                    `;
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                container.innerHTML = "<p>Failed to load messages.</p>";
+                console.error(error);
+            }
+        }
+
+        // Load messages automatically when page opens
+        loadMessages();
+    </script>
+
 </body>
 </html>
